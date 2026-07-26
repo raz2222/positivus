@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   Tel Aviv Modernist — the display face for Hebrew headings and nav.
+   `unicode-range` restricts it to the Hebrew block, so Latin text keeps
+   resolving from Space Grotesk even though this font also ships Latin.
+   ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Tel Aviv";
+  src: url("./assets/fonts/telaviv-modernistregular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0590-05FF, U+200F, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: "Tel Aviv";
+  src: url("./assets/fonts/telaviv-modernistbold.otf") format("opentype");
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0590-05FF, U+200F, U+FB1D-FB4F;
+}
+
+/* ------------------------------------------------------------------
+   Positivus design tokens — mirrored 1:1 from the Figma file.
+   All values are HSL triplets so they can be consumed as
+   hsl(var(--token)) and tinted with Tailwind opacity modifiers.
+   ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    /* Surfaces */
+    --background: 0 0% 100%; /* #FFFFFF */
+    --foreground: 234 17% 12%; /* #191A23 */
+
+    /* Brand lime */
+    --primary: 87 100% 70%; /* #B9FF66 */
+    --primary-foreground: 234 17% 12%; /* #191A23 */
+
+    /* Dark ink */
+    --dark: 234 17% 12%; /* #191A23 */
+    --dark-foreground: 0 0% 100%; /* #FFFFFF */
+    --dark-surface: 233 10% 18%; /* #292A32 — footer subscribe panel */
+
+    /* Neutral grey card */
+    --grey: 0 0% 95%; /* #F3F3F3 */
+    --grey-foreground: 234 17% 12%;
+
+    /* Form */
+    --placeholder: 0 0% 54%; /* #898989 */
+    --input-border: 0 0% 0%; /* #000000 */
+
+    --border: 234 17% 12%;
+    --ring: 87 100% 70%;
+
+    /* Radii straight from the Figma components */
+    --radius-card: 45px;
+    --radius-button: 14px;
+    --radius-label: 7px;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Headings, lime markers and the top nav use the display stack: Latin from
+     Space Grotesk, Hebrew from Tel Aviv Modernist. */
+  h1,
+  h2,
+  h3,
+  .label-highlight,
+  .nav-link {
+    @apply font-heading;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    /* Figma sets "normal" line-height on nearly every text layer, so match
+       the font's own metrics globally and override only where the design
+       pins an explicit value (28px on nav links, buttons and body-lg). */
+    line-height: normal;
+    /* Prevents the oversized decorative illustrations creating a
+       horizontal scrollbar on narrow viewports. */
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  /* 1440px frame with the 100px gutters used throughout the design. */
+  .container-positivus {
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-[100px];
+  }
+
+  /* The signature 1px outline + 5px solid drop shadow card. */
+  .card-positivus {
+    @apply rounded-[45px] border border-dark shadow-card;
+  }
+
+  /* Lime (or white) highlighter behind a word, as used in every heading. */
+  .label-highlight {
+    @apply inline-block rounded-[7px] px-[7px];
+  }
+
+  /* Hover state shared by every bordered card: lifts off its 5px shadow. */
+  .card-hover {
+    @apply transition-[transform,box-shadow] duration-300 ease-smooth;
+    @apply hover:-translate-y-[6px] hover:shadow-[0px_11px_0px_0px_hsl(var(--dark))];
+  }
+
+  /* Buttons physically press into their surface. */
+  .press {
+    @apply transition-transform duration-150 ease-out active:translate-y-[2px];
+  }
+
+  /* Underline that draws in from the left on hover. */
+  .link-underline {
+    @apply relative;
+  }
+  .link-underline::after {
+    content: "";
+    @apply absolute -bottom-1 left-0 h-[2px] w-full origin-right scale-x-0 bg-current;
+    @apply transition-transform duration-300 ease-smooth;
+  }
+  .link-underline:hover::after {
+    @apply origin-left scale-x-100;
+  }
+}
+
+@layer utilities {
+  /* Mirrors directional artwork (arrows, speech-bubble tails) in Hebrew.
+     Lives here rather than as an `rtl:` variant so it stays independent of
+     the Tailwind version in use. */
+  [dir="rtl"] .flip-rtl {
+    transform: scaleX(-1);
+  }
+
+  /* Smooth open/close for the process accordion without measuring heights. */
+  .grid-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .grid-collapse[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  .grid-collapse > * {
+    overflow: hidden;
+    min-height: 0;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Accessibility: anyone who asks for reduced motion gets the finished
+   layout with no movement at all.
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__160a70ec-fb5b-4cb1-9c71-a72c9c651cc5__get_figma_skill",
+      "Bash(ls -a /Users/raz/Desktop/Claude/Projects/ 2>&1; echo \"=== try write ===\"; touch \"/Users/raz/Desktop/Claude/Projects/Buy robots/.probe\" && echo OK && rm \"/Users/raz/Desktop/Claude/Projects/Buy robots/.probe\")",
+      "mcp__160a70ec-fb5b-4cb1-9c71-a72c9c651cc5__get_design_context",
+      "Bash(python3 -c ' *)",
+      "Bash(curl -sL -o '/Users/raz/Desktop/Claude/Projects/Buy robots/public/assets/_probe.png' https://www.figma.com/api/mcp/asset/317c9902-8577-4493-b96f-9fb8852ef729)",
+      "Bash(xxd)",
+      "Bash(curl -sL -o t5.png \"https://www.figma.com/api/mcp/asset/1071ff6a-7964-4ac0-a018-a14c16e02013\")",
+      "Bash(curl -sL -o t6.png \"https://www.figma.com/api/mcp/asset/1310fadb-1614-4267-8d7e-7dab43c2431e\")",
+      "mcp__160a70ec-fb5b-4cb1-9c71-a72c9c651cc5__get_screenshot",
+      "Bash(curl -sL -o teamcard.png \"https://www.figma.com/api/mcp/asset/d9286383-c44f-4842-bfc6-35da2ecb6e77\")",
+      "Bash(python3 -)",
+      "Bash(curl -sL -o contact.png \"https://www.figma.com/api/mcp/asset/a210955b-8e9b-4bc0-a76f-248cbd177fcf\")",
+      "Bash(npm install *)",
+      "Bash(npm -v)",
+      "Read(//usr/local/bin/**)",
+      "Read(//Users/raz/.nvm/versions/**)",
+      "Read(//opt/homebrew/**)",
+      "Bash(cat)",
+      "Bash(chmod +x /tmp/rebuild.sh)",
+      "Bash(/tmp/rebuild.sh)"
+    ]
+  }
+}
