@@ -1,7 +1,9 @@
 import { Fragment } from "react";
+import { Link } from "react-router-dom";
 import SectionHeading from "@/components/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { CASE_SLUGS } from "@/content/caseStudies";
 import caseArrow from "@/assets/case-arrow.svg";
 
 /** 17.321 x 10 arrow whose SVG bounds overflow the box, exactly as in Figma. */
@@ -38,8 +40,8 @@ const CaseStudies = () => {
             <Reveal variant="up" delay={150 + i * 120} className="flex flex-1">
               <div className="flex flex-col items-start gap-5">
                 <p className="text-[16px] text-white sm:text-[18px]">{text}</p>
-                <a
-                  href="#use-cases"
+                <Link
+                  to={`/use-cases/${CASE_SLUGS[i]}`}
                   className="group flex items-center gap-[15px] text-[18px] leading-7 text-primary sm:text-[20px]"
                 >
                   <span className="link-underline">{t.cases.learnMore}</span>
@@ -48,7 +50,7 @@ const CaseStudies = () => {
                       <CaseArrow />
                     </span>
                   </span>
-                </a>
+                </Link>
               </div>
             </Reveal>
 

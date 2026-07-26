@@ -153,7 +153,7 @@ const MegaMenu = ({ pinned }: { pinned: boolean }) => {
             className="group/calc mt-5 flex w-full items-center justify-between gap-4 rounded-button bg-primary p-4 text-start transition-transform duration-300 ease-smooth hover:-translate-y-[3px]"
           >
             <span className="flex flex-col">
-              <span className="text-[16px] font-medium">{t.megaMenu.featuredLabel}</span>
+              <span className="text-[16px] font-medium">{t.nav.requestQuote}</span>
               <span className="text-[14px] text-foreground/70">{t.megaMenu.featuredBody}</span>
             </span>
             <span className="flip-rtl shrink-0">

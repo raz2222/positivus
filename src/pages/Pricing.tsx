@@ -28,7 +28,7 @@ const Check = ({ dark }: { dark?: boolean }) => (
 
 const Pricing = () => {
   const { t, lang } = useLanguage();
-  const { openContact, openCalculator } = useCta();
+  const { openContact } = useCta();
   const page = t.pages.pricing;
   const { tiers, faqs } = PRICING[lang];
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -60,6 +60,8 @@ const Pricing = () => {
                 <article
                   className={cn(
                     "card-positivus card-hover relative flex h-full flex-col gap-8 p-[30px] sm:p-[40px]",
+                    // the badge sits absolutely in the corner, so reserve room for it
+                    tier.badge && "pt-[70px] sm:pt-[78px]",
                     dark ? "bg-dark text-white" : "bg-background",
                   )}
                 >
@@ -116,11 +118,8 @@ const Pricing = () => {
           })}
         </div>
 
-        <Reveal variant="fade" delay={200} className="mt-8 flex flex-col gap-5">
-          <Button variant="outline" className="self-start" onClick={openCalculator}>
-            {t.calculator.title}
-          </Button>
-          <p className="text-[14px] text-foreground/60 sm:text-[16px]">{page.note}</p>
+        <Reveal variant="fade" delay={200}>
+          <p className="mt-8 text-[14px] text-foreground/60 sm:text-[16px]">{page.note}</p>
         </Reveal>
       </section>
 

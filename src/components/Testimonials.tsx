@@ -85,7 +85,10 @@ const Testimonials = () => {
             aria-label={t.testimonials.previous}
             className="p-2 transition-transform duration-300 ease-springy hover:scale-125"
           >
-            <img src={arrowLeft} alt="" className="h-[22.09px] w-[23px]" />
+            {/* Mirrored in RTL so the arrow on the right always points right. */}
+            <span className="flip-rtl block">
+              <img src={arrowLeft} alt="" className="h-[22.09px] w-[23px]" />
+            </span>
           </button>
 
           <div className="flex items-center gap-[19px]">
@@ -125,7 +128,9 @@ const Testimonials = () => {
             aria-label={t.testimonials.next}
             className="p-2 transition-transform duration-300 ease-springy hover:scale-125"
           >
-            <img src={arrowRight} alt="" className="h-[22.09px] w-[23px] rotate-180" />
+            <span className="flip-rtl block">
+              <img src={arrowRight} alt="" className="h-[22.09px] w-[23px] rotate-180" />
+            </span>
           </button>
         </div>
       </Reveal>

@@ -5,6 +5,7 @@ import LanguageToggle from "@/components/ui/LanguageToggle";
 import MegaMenu from "@/components/MegaMenu";
 import { useCta } from "@/components/cta/CtaProvider";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { SERVICE_VISUALS, SERVICE_COPY } from "@/content/services";
 import { cn } from "@/lib/utils";
 import logoIcon from "@/assets/logo-icon.svg";
 import logoWordmark from "@/assets/logo-wordmark.svg";
@@ -15,10 +16,13 @@ import logoWordmark from "@/assets/logo-wordmark.svg";
  * scrolling back up to the top restores the exact original layout.
  */
 const Navbar = () => {
-  const { t } = useLanguage();
-  const { openContact } = useCta();
+  const { t, lang } = useLanguage();
+  const { openCalculator } = useCta();
   const [open, setOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
+
+  const services = SERVICE_COPY[lang];
 
   const navLinks = [
     { label: t.nav.about, to: "/about" },
@@ -44,6 +48,11 @@ const Navbar = () => {
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
+
+  const closeDrawer = () => {
+    setOpen(false);
+    setServicesOpen(false);
+  };
 
   return (
     <header
@@ -76,7 +85,7 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden items-center justify-center gap-6 xl:gap-10 lg:flex">
+        <div className="hidden items-center justify-center gap-6 lg:flex xl:gap-10">
           {navLinks.map((link) =>
             link.to === "/services" ? (
               <MegaMenu key={link.label} pinned={pinned} />
@@ -91,7 +100,8 @@ const Navbar = () => {
             ),
           )}
           <LanguageToggle />
-          <Button variant="outline" onClick={() => openContact("quote")}>
+          {/* The quote CTA is the calculator's entry point. */}
+          <Button variant="outline" onClick={openCalculator}>
             {t.nav.requestQuote}
           </Button>
         </div>
@@ -131,29 +141,121 @@ const Navbar = () => {
       {/* Mobile drawer — animates open without a hard-coded height. */}
       <div className="grid-collapse lg:hidden" data-open={open} aria-hidden={!open}>
         <div>
-          <div className="mb-2 mt-6 flex flex-col items-stretch gap-5 rounded-button border border-dark bg-background p-6">
-            {navLinks.map((link, i) => (
-              <Link
-                key={link.label}
-                to={link.to}
-                onClick={() => setOpen(false)}
-                tabIndex={open ? 0 : -1}
-                className={cn(
-                  "nav-link text-[18px] leading-7 transition-all duration-300 ease-smooth",
-                  open ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0",
-                )}
-                style={{ transitionDelay: open ? `${100 + i * 50}ms` : "0ms" }}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <div className="mb-2 mt-6 flex max-h-[72vh] flex-col items-stretch gap-4 overflow-y-auto rounded-button border border-dark bg-background p-5">
+            {navLinks.map((link, i) => {
+              const delay = { transitionDelay: open ? `${80 + i * 45}ms` : "0ms" };
+              const enter = open ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0";
+
+              // Services expands in place, using the same icons as the
+              // desktop mega menu.
+              if (link.to === "/services") {
+                return (
+                  <div
+                    key={link.label}
+                    className={cn("transition-all duration-300 ease-smooth", enter)}
+                    style={delay}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setServicesOpen((v) => !v)}
+                      aria-expanded={servicesOpen}
+                      aria-controls="mobile-services"
+                      tabIndex={open ? 0 : -1}
+                      className="nav-link flex w-full items-center justify-between gap-3 text-[18px] leading-7"
+                    >
+                      {link.label}
+                      <svg
+                        width="12"
+                        height="8"
+                        viewBox="0 0 11 7"
+                        aria-hidden="true"
+                        className={cn(
+                          "shrink-0 transition-transform duration-300 ease-smooth",
+                          servicesOpen && "rotate-180",
+                        )}
+                      >
+                        <path
+                          d="M1 1l4.5 4.5L10 1"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          fill="none"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+
+                    <div
+                      id="mobile-services"
+                      className="grid-collapse"
+                      data-open={servicesOpen}
+                      aria-hidden={!servicesOpen}
+                    >
+                      <div>
+                        <div className="mt-3 flex flex-col gap-1 border-s-2 border-primary ps-3">
+                          {SERVICE_VISUALS.map((visual, si) => (
+                            <Link
+                              key={visual.slug}
+                              to={`/services/${visual.slug}`}
+                              onClick={closeDrawer}
+                              tabIndex={open && servicesOpen ? 0 : -1}
+                              className="flex items-center gap-3 rounded-button p-2 transition-colors duration-200 hover:bg-primary/25"
+                            >
+                              <span
+                                className="relative block h-[34px] w-[34px] shrink-0 overflow-hidden rounded-[8px] bg-grey"
+                                aria-hidden="true"
+                              >
+                                <img
+                                  src={visual.image}
+                                  alt=""
+                                  className="absolute max-w-none"
+                                  style={visual.crop}
+                                />
+                              </span>
+                              <span className="text-[15px] font-medium">
+                                {services[si].title}
+                              </span>
+                            </Link>
+                          ))}
+
+                          <Link
+                            to="/services"
+                            onClick={closeDrawer}
+                            tabIndex={open && servicesOpen ? 0 : -1}
+                            className="link-underline mt-1 ps-2 text-[15px]"
+                          >
+                            {t.megaMenu.viewAll}
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  onClick={closeDrawer}
+                  tabIndex={open ? 0 : -1}
+                  className={cn(
+                    "nav-link text-[18px] leading-7 transition-all duration-300 ease-smooth",
+                    enter,
+                  )}
+                  style={delay}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+
             <Button
               variant="outline"
               className="w-full"
               tabIndex={open ? 0 : -1}
               onClick={() => {
-                setOpen(false);
-                openContact("quote");
+                closeDrawer();
+                openCalculator();
               }}
             >
               {t.nav.requestQuote}

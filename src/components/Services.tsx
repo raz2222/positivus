@@ -1,69 +1,13 @@
+import { Link } from "react-router-dom";
 import SectionHeading from "@/components/SectionHeading";
 import Highlight from "@/components/ui/Highlight";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { SERVICE_VISUALS, SERVICE_COPY, type CardTheme } from "@/content/services";
 import { cn } from "@/lib/utils";
 
 import arrowDark from "@/assets/arrow-link-dark.svg";
 import arrowLight from "@/assets/arrow-link-light.svg";
-import svcSeo from "@/assets/svc-seo.png";
-import svcPpc from "@/assets/svc-ppc.png";
-import svcSocial from "@/assets/svc-social.png";
-import svcEmail from "@/assets/svc-email.png";
-import svcContent from "@/assets/svc-content.png";
-import svcAnalytics from "@/assets/svc-analytics.png";
-
-type CardTheme = "grey" | "lime" | "dark";
-
-interface Service {
-  theme: CardTheme;
-  image: string;
-  /** Aspect ratio of the illustration frame inside the 210px column. */
-  frame: string;
-  /** Figma crops each PNG inside its frame — these are those exact values. */
-  crop: { width: string; height: string; left: string; top: string };
-  flipX?: boolean;
-}
-
-const SERVICES: Service[] = [
-  {
-    theme: "grey",
-    image: svcSeo,
-    frame: "210/166.047",
-    crop: { width: "148.84%", height: "188.24%", left: "-24.42%", top: "-44.12%" },
-  },
-  {
-    theme: "lime",
-    image: svcPpc,
-    frame: "210/147.624",
-    crop: { width: "126.73%", height: "180.28%", left: "-13.37%", top: "-40.14%" },
-  },
-  {
-    theme: "dark",
-    image: svcSocial,
-    frame: "210/210",
-    crop: { width: "141.44%", height: "140.66%", left: "-20.99%", top: "-20.33%" },
-  },
-  {
-    theme: "grey",
-    image: svcEmail,
-    frame: "210/192.68",
-    crop: { width: "140.67%", height: "153.3%", left: "-24.42%", top: "-26.69%" },
-    flipX: true,
-  },
-  {
-    theme: "lime",
-    image: svcContent,
-    frame: "210/195.915",
-    crop: { width: "132.08%", height: "141.26%", left: "-15.76%", top: "-20.47%" },
-  },
-  {
-    theme: "dark",
-    image: svcAnalytics,
-    frame: "210/170",
-    crop: { width: "108.36%", height: "134.02%", left: "-4.07%", top: "-16.88%" },
-  },
-];
 
 const CARD_BG: Record<CardTheme, string> = {
   grey: "bg-grey",
@@ -79,35 +23,47 @@ const LABEL_TONE: Record<CardTheme, "lime" | "white"> = {
 };
 
 const ServiceCard = ({
-  service,
-  lines,
+  index,
   learnMore,
 }: {
-  service: Service;
-  lines: [string, string];
+  index: number;
   learnMore: string;
 }) => {
-  const isDark = service.theme === "dark";
-  const tone = LABEL_TONE[service.theme];
+  const { lang } = useLanguage();
+  const visual = SERVICE_VISUALS[index];
+  const copy = SERVICE_COPY[lang][index];
+  const isDark = visual.theme === "dark";
+  const tone = LABEL_TONE[visual.theme];
 
   return (
-    <article
+    <Link
+      to={`/services/${visual.slug}`}
       className={cn(
         "card-positivus card-hover group/card flex h-full items-center justify-between gap-4 overflow-hidden",
         "p-[30px] sm:p-[50px]",
-        CARD_BG[service.theme],
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        CARD_BG[visual.theme],
       )}
     >
-      <div className="flex flex-col items-start justify-center gap-[50px] sm:gap-[93px]">
+      <div className="flex flex-col items-start justify-center gap-6 sm:gap-8">
         <h3 className="flex flex-col items-start gap-[6px] text-[24px] font-medium sm:text-[30px]">
-          <Highlight tone={tone}>{lines[0]}</Highlight>
-          <Highlight tone={tone}>{lines[1]}</Highlight>
+          <Highlight tone={tone}>{copy.lines[0]}</Highlight>
+          <Highlight tone={tone}>{copy.lines[1]}</Highlight>
         </h3>
 
-        <a
-          href="#services"
+        {/* One-line description of the service, so the card says what it is. */}
+        <p
           className={cn(
-            "group flex items-center gap-[15px] text-[20px] leading-7",
+            "max-w-[300px] text-[15px] sm:text-[17px]",
+            isDark ? "text-white/85" : "text-foreground/75",
+          )}
+        >
+          {copy.summary}
+        </p>
+
+        <span
+          className={cn(
+            "flex items-center gap-[15px] text-[18px] leading-7 sm:text-[20px]",
             isDark ? "text-dark-foreground" : "text-foreground",
           )}
         >
@@ -117,31 +73,31 @@ const ServiceCard = ({
             <img
               src={isDark ? arrowLight : arrowDark}
               alt=""
-              className="h-[41px] w-[41px] transition-transform duration-300 ease-springy group-hover:rotate-45 group-hover:scale-110"
+              className="h-[41px] w-[41px] transition-transform duration-300 ease-springy group-hover/card:rotate-45 group-hover/card:scale-110"
             />
           </span>
           <span className="link-underline whitespace-nowrap">{learnMore}</span>
-        </a>
+        </span>
       </div>
 
       {/* Illustration column — fixed 210px in Figma, shrinks below `sm`. */}
       <div
-        className="relative w-[125px] shrink-0 overflow-hidden sm:w-[210px]"
-        style={{ aspectRatio: service.frame }}
+        className="relative w-[110px] shrink-0 self-center overflow-hidden sm:w-[190px]"
+        style={{ aspectRatio: visual.frame }}
       >
         <img
-          src={service.image}
+          src={visual.image}
           alt=""
           className={cn(
             "absolute max-w-none transition-transform duration-500 ease-smooth",
-            service.flipX
+            visual.flipX
               ? "-scale-x-100 group-hover/card:-scale-x-[1.07] group-hover/card:scale-y-[1.07]"
               : "group-hover/card:scale-[1.07]",
           )}
-          style={service.crop}
+          style={visual.crop}
         />
       </div>
-    </article>
+    </Link>
   );
 };
 
@@ -157,13 +113,9 @@ const Services = () => {
       />
 
       <div className="mt-10 grid grid-cols-1 gap-[30px] lg:mt-20 lg:grid-cols-2 lg:gap-10">
-        {SERVICES.map((service, i) => (
-          <Reveal key={i} variant="up" delay={(i % 2) * 110} className="h-full">
-            <ServiceCard
-              service={service}
-              lines={t.services.items[i]}
-              learnMore={t.services.learnMore}
-            />
+        {SERVICE_VISUALS.map((visual, i) => (
+          <Reveal key={visual.slug} variant="up" delay={(i % 2) * 110} className="h-full">
+            <ServiceCard index={i} learnMore={t.services.learnMore} />
           </Reveal>
         ))}
       </div>

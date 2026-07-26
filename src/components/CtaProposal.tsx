@@ -14,7 +14,7 @@ import ctaIllustration from "@/assets/cta-illustration.svg";
  */
 const CtaProposal = () => {
   const { t } = useLanguage();
-  const { openContact } = useCta();
+  const { openCalculator } = useCta();
 
   return (
   <section className="container-positivus mt-[60px] lg:mt-[100px] lg:flex lg:h-[394px] lg:items-center">
@@ -32,7 +32,7 @@ const CtaProposal = () => {
           <p className="text-[16px] sm:text-[18px]">{t.proposal.body}</p>
         </Reveal>
         <Reveal variant="up" delay={280} className="w-full sm:w-auto">
-          <Button className="w-full sm:w-auto" onClick={() => openContact("quote")}>
+          <Button className="w-full sm:w-auto" onClick={openCalculator}>
             {t.proposal.cta}
           </Button>
         </Reveal>
