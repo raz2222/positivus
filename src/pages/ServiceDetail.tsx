@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import Ltr from "@/components/ui/Ltr";
 import PageLayout from "@/components/layout/PageLayout";
 import PageHero from "@/components/layout/PageHero";
 import Highlight from "@/components/ui/Highlight";
@@ -98,13 +99,12 @@ const ServiceDetail = () => {
                 )}
               >
                 <span
-                  dir="ltr"
                   className={cn(
                     "text-[28px] font-medium leading-none",
                     i % 3 === 1 ? "text-primary" : "text-foreground/40",
                   )}
                 >
-                  {String(i + 1).padStart(2, "0")}
+                  <Ltr>{String(i + 1).padStart(2, "0")}</Ltr>
                 </span>
                 <h3 className="text-[20px] font-medium sm:text-[24px]">{item.title}</h3>
                 <p className="text-[16px] sm:text-[18px]">{item.body}</p>

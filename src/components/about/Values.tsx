@@ -1,4 +1,5 @@
 import SectionHeading from "@/components/SectionHeading";
+import Ltr from "@/components/ui/Ltr";
 import Highlight from "@/components/ui/Highlight";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -30,13 +31,12 @@ const Values = () => {
                 )}
               >
                 <span
-                  dir="ltr"
                   className={cn(
                     "text-[40px] font-medium leading-none sm:text-[60px]",
                     dark ? "text-white" : "text-foreground",
                   )}
                 >
-                  {NUMBERS[i]}
+                  <Ltr>{NUMBERS[i]}</Ltr>
                 </span>
 
                 <h3 className="text-[22px] font-medium sm:text-[30px]">

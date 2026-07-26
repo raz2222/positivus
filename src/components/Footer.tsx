@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import Button from "@/components/ui/Button";
 import Highlight from "@/components/ui/Highlight";
+import FooterForms from "@/components/FooterForms";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import footerLogoIcon from "@/assets/footer-logo-icon.svg";
@@ -70,24 +70,7 @@ const Footer = () => {
               </address>
             </div>
 
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="flex flex-col gap-5 rounded-button bg-dark-surface px-[20px] py-[30px] sm:px-[40px] sm:py-[58px] md:flex-row"
-            >
-              <label htmlFor="newsletter-email" className="sr-only">
-                {t.footer.emailPlaceholder}
-              </label>
-              <input
-                id="newsletter-email"
-                type="email"
-                required
-                placeholder={t.footer.emailPlaceholder}
-                className="w-full rounded-button border border-white bg-transparent px-[25px] py-[18px] text-[16px] text-white placeholder:text-white focus:outline-none focus:ring-2 focus:ring-ring sm:px-[35px] sm:py-[22px] sm:text-[18px] md:w-[285px]"
-              />
-              <Button type="submit" variant="lime" className="shrink-0">
-                {t.footer.subscribe}
-              </Button>
-            </form>
+            <FooterForms />
           </div>
         </div>
 

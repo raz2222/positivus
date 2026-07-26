@@ -2,6 +2,7 @@ import SectionHeading from "@/components/SectionHeading";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { useCta } from "@/components/cta/CtaProvider";
 
 import blobFrame from "@/assets/team-photo-frame.svg";
 import linkedin from "@/assets/social-linkedin.svg";
@@ -93,6 +94,7 @@ const TeamCard = ({
 
 const Team = () => {
   const { t } = useLanguage();
+  const { openContact } = useCta();
 
   return (
     <section id="team" className="container-positivus mt-[60px] lg:mt-[140px]">
@@ -115,7 +117,9 @@ const Team = () => {
       </div>
 
       <Reveal variant="up" className="mt-10 flex justify-center lg:justify-end">
-        <Button className="w-full sm:w-[269px]">{t.team.seeAll}</Button>
+        <Button className="w-full sm:w-[269px]" onClick={() => openContact()}>
+          {t.team.seeAll}
+        </Button>
       </Reveal>
     </section>
   );

@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import Ltr from "@/components/ui/Ltr";
 import PageLayout from "@/components/layout/PageLayout";
 import PageHero from "@/components/layout/PageHero";
 import Highlight from "@/components/ui/Highlight";
@@ -98,8 +99,8 @@ const CaseStudyDetail = () => {
                   i === 1 ? "bg-primary" : "bg-background"
                 }`}
               >
-                <span dir="ltr" className="text-[44px] font-medium leading-none sm:text-[54px]">
-                  {result.value}
+                <span className="text-[44px] font-medium leading-none sm:text-[54px]">
+                  <Ltr>{result.value}</Ltr>
                 </span>
                 <span className="text-[16px] sm:text-[18px]">{result.label}</span>
               </div>
@@ -128,12 +129,8 @@ const CaseStudyDetail = () => {
               <ol className="flex flex-col gap-4">
                 {item.approach.map((step, i) => (
                   <li key={step} className="flex items-start gap-4 text-[16px] text-white sm:text-[18px]">
-                    <span
-                      dir="ltr"
-                      aria-hidden="true"
-                      className="shrink-0 text-[18px] font-medium text-primary"
-                    >
-                      {String(i + 1).padStart(2, "0")}
+                    <span aria-hidden="true" className="shrink-0 text-[18px] font-medium text-primary">
+                      <Ltr>{String(i + 1).padStart(2, "0")}</Ltr>
                     </span>
                     {step}
                   </li>

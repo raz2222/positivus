@@ -1,10 +1,12 @@
 import Button from "@/components/ui/Button";
 import HeroIllustration from "@/components/HeroIllustration";
+import { useCta } from "@/components/cta/CtaProvider";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
 /** Above the fold, so the entrance runs on mount rather than on scroll. */
 const Hero = () => {
   const { t } = useLanguage();
+  const { openContact } = useCta();
 
   return (
     <section className="container-positivus mt-[40px] sm:mt-[50px] lg:mt-[70px]">
@@ -23,7 +25,9 @@ const Hero = () => {
             className="w-full animate-fade-up sm:w-auto"
             style={{ animationDelay: "240ms" }}
           >
-            <Button className="w-full sm:w-auto">{t.hero.cta}</Button>
+            <Button className="w-full sm:w-auto" onClick={() => openContact("consult")}>
+              {t.hero.cta}
+            </Button>
           </div>
         </div>
 

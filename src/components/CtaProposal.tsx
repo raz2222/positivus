@@ -1,6 +1,7 @@
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { useCta } from "@/components/cta/CtaProvider";
 import ctaIllustration from "@/assets/cta-illustration.svg";
 
 /**
@@ -13,6 +14,7 @@ import ctaIllustration from "@/assets/cta-illustration.svg";
  */
 const CtaProposal = () => {
   const { t } = useLanguage();
+  const { openContact } = useCta();
 
   return (
   <section className="container-positivus mt-[60px] lg:mt-[100px] lg:flex lg:h-[394px] lg:items-center">
@@ -30,7 +32,9 @@ const CtaProposal = () => {
           <p className="text-[16px] sm:text-[18px]">{t.proposal.body}</p>
         </Reveal>
         <Reveal variant="up" delay={280} className="w-full sm:w-auto">
-          <Button className="w-full sm:w-auto">{t.proposal.cta}</Button>
+          <Button className="w-full sm:w-auto" onClick={() => openContact("quote")}>
+            {t.proposal.cta}
+          </Button>
         </Reveal>
       </div>
 

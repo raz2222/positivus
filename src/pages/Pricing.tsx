@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import Ltr from "@/components/ui/Ltr";
 import PageLayout from "@/components/layout/PageLayout";
 import PageHero from "@/components/layout/PageHero";
 import SectionHeading from "@/components/SectionHeading";
@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import ContactSection from "@/components/ContactSection";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { useCta } from "@/components/cta/CtaProvider";
 import { PRICING } from "@/content/pricing";
 import { cn } from "@/lib/utils";
 import plusCircle from "@/assets/plus-circle.svg";
@@ -27,6 +28,7 @@ const Check = ({ dark }: { dark?: boolean }) => (
 
 const Pricing = () => {
   const { t, lang } = useLanguage();
+  const { openContact, openCalculator } = useCta();
   const page = t.pages.pricing;
   const { tiers, faqs } = PRICING[lang];
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -81,9 +83,9 @@ const Pricing = () => {
                     </p>
                   </div>
 
-                  <p dir="ltr" className="flex items-end gap-2 text-start">
+                  <p className="flex items-end gap-2">
                     <span className="text-[40px] font-medium leading-none sm:text-[48px]">
-                      {tier.price}
+                      <Ltr>{tier.price}</Ltr>
                     </span>
                     {tier.period && (
                       <span className={cn("text-[16px]", dark ? "text-white/70" : "text-foreground/60")}>
@@ -101,19 +103,24 @@ const Pricing = () => {
                     ))}
                   </ul>
 
-                  <Link to="/#contact" className="w-full">
-                    <Button variant={dark ? "lime" : "dark"} className="w-full">
-                      {tier.cta}
-                    </Button>
-                  </Link>
+                  <Button
+                    variant={dark ? "lime" : "dark"}
+                    className="w-full"
+                    onClick={() => openContact("quote")}
+                  >
+                    {tier.cta}
+                  </Button>
                 </article>
               </Reveal>
             );
           })}
         </div>
 
-        <Reveal variant="fade" delay={200}>
-          <p className="mt-8 text-[14px] text-foreground/60 sm:text-[16px]">{page.note}</p>
+        <Reveal variant="fade" delay={200} className="mt-8 flex flex-col gap-5">
+          <Button variant="outline" className="self-start" onClick={openCalculator}>
+            {t.calculator.title}
+          </Button>
+          <p className="text-[14px] text-foreground/60 sm:text-[16px]">{page.note}</p>
         </Reveal>
       </section>
 

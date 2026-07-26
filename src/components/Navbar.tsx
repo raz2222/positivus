@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "@/components/ui/Button";
 import LanguageToggle from "@/components/ui/LanguageToggle";
+import MegaMenu from "@/components/MegaMenu";
+import { useCta } from "@/components/cta/CtaProvider";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import logoIcon from "@/assets/logo-icon.svg";
@@ -14,6 +16,7 @@ import logoWordmark from "@/assets/logo-wordmark.svg";
  */
 const Navbar = () => {
   const { t } = useLanguage();
+  const { openContact } = useCta();
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
 
@@ -74,17 +77,23 @@ const Navbar = () => {
 
         {/* Desktop navigation */}
         <div className="hidden items-center justify-center gap-6 xl:gap-10 lg:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              className="nav-link link-underline whitespace-nowrap text-[18px] leading-7 xl:text-[20px]"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) =>
+            link.to === "/services" ? (
+              <MegaMenu key={link.label} pinned={pinned} />
+            ) : (
+              <Link
+                key={link.label}
+                to={link.to}
+                className="nav-link link-underline whitespace-nowrap text-[18px] leading-7 xl:text-[20px]"
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
           <LanguageToggle />
-          <Button variant="outline">{t.nav.requestQuote}</Button>
+          <Button variant="outline" onClick={() => openContact("quote")}>
+            {t.nav.requestQuote}
+          </Button>
         </div>
 
         {/* Mobile trigger */}
@@ -138,7 +147,15 @@ const Navbar = () => {
                 {link.label}
               </Link>
             ))}
-            <Button variant="outline" className="w-full" tabIndex={open ? 0 : -1}>
+            <Button
+              variant="outline"
+              className="w-full"
+              tabIndex={open ? 0 : -1}
+              onClick={() => {
+                setOpen(false);
+                openContact("quote");
+              }}
+            >
               {t.nav.requestQuote}
             </Button>
           </div>

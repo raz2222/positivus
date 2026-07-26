@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Ltr from "@/components/ui/Ltr";
 import SectionHeading from "@/components/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -71,11 +72,8 @@ const WorkingProcess = () => {
                     className="group flex w-full items-center justify-between gap-4 text-left"
                   >
                     <span className="flex items-center gap-[15px] sm:gap-[25px]">
-                      <span
-                        dir="ltr"
-                        className="text-[26px] font-medium transition-transform duration-300 ease-smooth group-hover:-translate-y-[2px] sm:text-[40px] lg:text-[60px]"
-                      >
-                        {number}
+                      <span className="text-[26px] font-medium transition-transform duration-300 ease-smooth group-hover:-translate-y-[2px] sm:text-[40px] lg:text-[60px]">
+                        <Ltr>{number}</Ltr>
                       </span>
                       <span className="text-[17px] font-medium sm:text-[22px] lg:text-[30px]">
                         {step.title}

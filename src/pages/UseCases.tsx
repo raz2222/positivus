@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Ltr from "@/components/ui/Ltr";
 import PageLayout from "@/components/layout/PageLayout";
 import PageHero from "@/components/layout/PageHero";
 import Reveal from "@/components/ui/Reveal";
@@ -59,8 +60,8 @@ const UseCases = () => {
                     <div className="flex flex-wrap gap-x-8 gap-y-3">
                       {item.results.map((result) => (
                         <div key={result.label} className="flex flex-col">
-                          <span dir="ltr" className="text-[26px] font-medium text-primary">
-                            {result.value}
+                          <span className="text-[26px] font-medium text-primary">
+                            <Ltr>{result.value}</Ltr>
                           </span>
                           <span className="text-[14px] text-white/70">{result.label}</span>
                         </div>

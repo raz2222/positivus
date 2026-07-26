@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import SectionHeading from "@/components/SectionHeading";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
@@ -16,6 +17,7 @@ const inputClasses =
 
 const ContactSection = () => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const [intent, setIntent] = useState<Intent>("hi");
 
   const options = [
@@ -37,7 +39,10 @@ const ContactSection = () => {
       >
         <form
           className="flex w-full max-w-[556px] flex-col items-start gap-8 sm:gap-10"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={(e) => {
+            e.preventDefault();
+            navigate("/thank-you");
+          }}
         >
           <fieldset className="flex flex-wrap items-start gap-[20px] sm:gap-[35px]">
             <legend className="sr-only">{t.contact.legend}</legend>

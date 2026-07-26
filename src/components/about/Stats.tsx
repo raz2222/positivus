@@ -1,4 +1,5 @@
 import SectionHeading from "@/components/SectionHeading";
+import Ltr from "@/components/ui/Ltr";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
@@ -31,8 +32,8 @@ const Stats = () => {
                 CARD_STYLES[i],
               )}
             >
-              <p dir="ltr" className="text-[44px] font-medium leading-none sm:text-[54px]">
-                {item.value}
+              <p className="text-[44px] font-medium leading-none sm:text-[54px]">
+                <Ltr>{item.value}</Ltr>
               </p>
               <p className="text-[16px] sm:text-[18px]">{item.label}</p>
             </article>
