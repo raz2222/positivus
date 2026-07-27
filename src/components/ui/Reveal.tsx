@@ -64,7 +64,7 @@ const Reveal = ({
       ref={ref as React.Ref<never>}
       className={cn(
         "motion-safe:will-change-[opacity,transform]",
-        "transition-[opacity,transform,filter] ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "transition-[opacity,transform,filter] ease-smooth",
         inView
           ? "opacity-100 blur-0 translate-x-0 translate-y-0 scale-100"
           : hiddenFor(variant, isRtl),

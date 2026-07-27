@@ -1,7 +1,9 @@
-# Positivus — landing page
+# Positivus
 
 Pixel-accurate build of the [Positivus Figma design](https://www.figma.com/design/4jhkeUhtdxLSYcn44u6uC7/Positivus-Landing-Page-Design--Community-?node-id=330-762),
 extended into a full bilingual (English / Hebrew) marketing site.
+
+**Live:** https://positivus-landing-phi.vercel.app
 
 ## Stack
 
@@ -14,7 +16,19 @@ npm run dev     # http://localhost:8080
 npm run build
 ```
 
-> **Requires Node 18+.** Vite 5 will not start on older runtimes.
+> **Requires Node 18+.** A local copy lives at `~/.local/node22`; if `node -v`
+> reports v12, run `export PATH="$HOME/.local/node22/bin:$PATH"` first.
+
+## Deploying
+
+Linked to the Vercel project `positivus` (team `razor3`).
+
+```bash
+vercel deploy --prod --yes
+```
+
+`vercel.json` supplies the SPA rewrite so deep links resolve, plus immutable
+caching for hashed assets.
 
 ## Design tokens
 
@@ -27,47 +41,69 @@ Every colour, radius and shadow from the Figma file lives as a CSS variable in
 | `--primary` | `#B9FF66` | Lime highlight, accent cards |
 | `--dark` | `#191A23` | Ink, dark cards, 5px card shadow |
 | `--grey` | `#F3F3F3` | Neutral card fill |
-| `--dark-surface` | `#292A32` | Footer subscribe panel |
+| `--dark-surface` | `#292A32` | Footer form panel |
 | `--placeholder` | `#898989` | Form placeholders |
 
 Shared component classes: `.container-positivus` (1440 frame, 100px gutters),
 `.card-positivus` (1px outline + `0 5px 0` shadow), `.label-highlight`,
-`.card-hover`, `.grid-collapse`, `.flip-rtl`.
+`.card-hover`, `.grid-collapse`, `.flip-rtl`, `.nav-link`.
 
-Line height is set to `normal` on `body` because that is what the Figma text
-layers use; only the places the design pins to `28px` override it.
+Line height is `normal` on `body` because that is what the Figma text layers
+use; only the places the design pins to `28px` override it.
 
 ## Routes
 
 | Path | Page |
 | --- | --- |
 | `/` | Home — the Figma frame, section for section |
-| `/about` | About: story, values, stats, team |
-| `/services`, `/services/:slug` | Service index + detail template |
+| `/about` | Story, values, stats, team |
+| `/services`, `/services/:slug` | Service index + a page per service (6) |
 | `/use-cases`, `/use-cases/:slug` | Case-study index + detail template |
 | `/pricing` | Tiers + FAQ accordion |
-| `/blog`, `/blog/:slug` | Article index (filterable) + article template |
-| `*` | 404 |
+| `/blog`, `/blog/:slug` | Filterable article index + article template |
+| `/thank-you` | Post-submit confirmation (`?type=subscribe` variant) |
+| `*` | 404 with popular-destination cards |
+
+## Navigation and conversion
+
+- **Mega menu** — the Services nav item opens a panel with all six services,
+  each using its illustration as an icon. On mobile the drawer expands the same
+  list inline. See [`MegaMenu.tsx`](src/components/MegaMenu.tsx).
+- **Dialogs** — [`CtaProvider`](src/components/cta/CtaProvider.tsx) owns two
+  site-wide modals so any button can open one. They are focus-trapped,
+  Escape-dismissible and lock background scroll.
+- **Budget calculator** —
+  [`CalculatorModal`](src/components/cta/CalculatorModal.tsx) prices channels ×
+  market scope × content × reporting, with a bundling discount, formatted USD
+  in English and ILS in Hebrew. It opens **only** from "request a quote" CTAs.
+- **Footer** — [`FooterForms`](src/components/FooterForms.tsx) swaps between
+  newsletter, message and call-back forms in place.
 
 ## Internationalisation
 
-`src/i18n/` holds the provider and all UI strings; `src/content/` holds the
+`src/i18n/` holds the provider and UI strings; `src/content/` holds the
 collections (services, case studies, pricing, posts) keyed by language.
-Switching language updates `<html lang>` and `<html dir>`, and the choice
-persists in `localStorage`.
+Switching language updates `<html lang>` and `<html dir>` and persists to
+`localStorage`.
 
-RTL is handled with CSS logical properties (`[inset-inline-start:…]`,
-`[padding-inline-start:…]`) plus a `.flip-rtl` helper for directional artwork
-(arrows, the speech-bubble tail). Latin lockups — the logo, step numbers,
-prices, stat figures — are pinned `dir="ltr"`.
+RTL uses CSS logical properties (`[inset-inline-start:…]`,
+`[padding-inline-start:…]`) plus `.flip-rtl` for directional artwork — arrows
+and the speech-bubble tail.
 
-Type: Space Grotesk for Latin, **Assistant** for Hebrew, resolved per-glyph
-from a single font stack.
+Numbers need care: `dir="ltr"` on a *block* element also forces
+`text-align: left`, which pushes prices and stats to the wrong edge in Hebrew.
+[`<Ltr>`](src/components/ui/Ltr.tsx) wraps them in an inline
+`unicode-bidi: isolate` span instead, so digits stay LTR while the block keeps
+the page's alignment. Use it for any Latin/numeric run.
+
+Type: Space Grotesk for Latin, **Assistant** for Hebrew body copy, and
+**Tel Aviv Modernist** for Hebrew headings and nav — scoped to the Hebrew
+`unicode-range` so Latin is untouched.
 
 ## Motion
 
 Scroll reveals use a small `IntersectionObserver` hook
-([`src/hooks/useInView.ts`](src/hooks/useInView.ts)) driving
+([`useInView`](src/hooks/useInView.ts)) driving
 [`<Reveal>`](src/components/ui/Reveal.tsx) — transform and opacity only, always
 ending on an identity transform so animation can never shift the final layout.
 Horizontal variants mirror under RTL.
@@ -75,19 +111,23 @@ Horizontal variants mirror under RTL.
 Everything is disabled under `prefers-reduced-motion` via a global guard in
 `index.css`.
 
-Note: where an element carries a keyframe animation, any Tailwind transform
-lives on a wrapper — keyframe `transform` would otherwise overwrite Tailwind's
-transform variables.
+**Gotcha:** where an element carries a keyframe animation, any Tailwind
+transform must live on a wrapper — keyframe `transform` overwrites Tailwind's
+transform variables outright.
 
-## Known gaps from the source file
+## Known gaps
 
-- **Two team photos** (Brian Williams, Sarah Kim) resolve to empty 32×32
-  placeholders in the community Figma file. They use Figma's own rendered
-  98×98 composites instead, so they are 1× only. Drop real source images into
-  `src/assets/` and give them a `frame` in `src/components/Team.tsx` to match
-  the other four.
-- **Working-process copy** — the Figma file only contains body text for step
-  01; steps 02–06 are written to match its voice.
-- **Inner-page content** (about, services detail, case studies, pricing, blog)
-  is not in the Figma file. It is original copy built on the same design
-  system, and is meant to be replaced with real content.
+- **Two team photos** (Brian Williams, Sarah Kim) resolve to empty placeholders
+  in the community Figma file, so they use Figma's own rendered 98×98
+  composites and are 1× only. All six avatars ship as pre-composited 196×196
+  PNGs (~50KB each, down from ~350KB).
+- **Working-process copy** — Figma only contains body text for step 01;
+  steps 02–06 are written to match its voice.
+- **Inner-page content** (about, service details, case studies, pricing, blog)
+  is not in the Figma file. It is original copy on the same design system, and
+  is meant to be replaced with real content.
+- **Forms do not submit anywhere.** Every form navigates to `/thank-you`; wiring
+  a real endpoint is still to do.
+- **No GitHub remote.** Deploys go straight from this machine via the Vercel
+  CLI. Adding one needs `gh`, which Homebrew refuses to install until
+  `sudo chown -R raz /usr/local/lib/pkgconfig` is run.
