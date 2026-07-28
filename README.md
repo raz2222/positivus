@@ -3,7 +3,8 @@
 Pixel-accurate build of the [Positivus Figma design](https://www.figma.com/design/4jhkeUhtdxLSYcn44u6uC7/Positivus-Landing-Page-Design--Community-?node-id=330-762),
 extended into a full bilingual (English / Hebrew) marketing site.
 
-**Live:** https://positivus-landing-phi.vercel.app
+**Live:** https://positivus-landing-phi.vercel.app  
+**Repo:** https://github.com/raz2222/positivus — pushes to `main` deploy automatically.
 
 ## Stack
 
@@ -128,6 +129,6 @@ transform variables outright.
   is meant to be replaced with real content.
 - **Forms do not submit anywhere.** Every form navigates to `/thank-you`; wiring
   a real endpoint is still to do.
-- **No GitHub remote.** Deploys go straight from this machine via the Vercel
-  CLI. Adding one needs `gh`, which Homebrew refuses to install until
-  `sudo chown -R raz /usr/local/lib/pkgconfig` is run.
+- **Homebrew is unusable on this machine** until
+  `sudo chown -R raz /usr/local/lib/pkgconfig` is run. Node and `gh` were
+  installed from their official tarballs into `~/.local` instead.
