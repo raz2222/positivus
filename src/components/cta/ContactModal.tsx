@@ -1,7 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
+import { useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { submitLead, type LeadSource, type LeadInput } from "@/lib/leads";
 import { cn } from "@/lib/utils";
 
 export type ContactIntent = "contact" | "quote" | "consult";
@@ -14,14 +16,17 @@ const field =
 const ContactModal = ({
   open,
   intent,
+  estimate,
   onClose,
 }: {
   open: boolean;
   intent: ContactIntent;
+  estimate?: LeadInput["estimate"];
   onClose: () => void;
 }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
+  const [sending, setSending] = useState(false);
 
   const copy = {
     contact: { title: t.modal.contactTitle, blurb: t.modal.contactBlurb },
@@ -29,8 +34,28 @@ const ContactModal = ({
     consult: { title: t.modal.consultTitle, blurb: t.modal.consultBlurb },
   }[intent];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const SOURCE: Record<ContactIntent, LeadSource> = {
+    contact: "contact_modal",
+    quote: "quote_modal",
+    consult: "consult_modal",
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
+    setSending(true);
+    const data = new FormData(e.currentTarget as HTMLFormElement);
+    await submitLead(
+      {
+        source: SOURCE[intent],
+        name: data.get("name") as string,
+        email: data.get("email") as string,
+        message: data.get("message") as string,
+        estimate,
+      },
+      lang,
+    );
+    setSending(false);
     onClose();
     navigate("/thank-you");
   };
@@ -79,7 +104,7 @@ const ContactModal = ({
           />
         </div>
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={sending}>
           {t.contact.send}
         </Button>
       </form>

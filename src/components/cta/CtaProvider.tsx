@@ -1,12 +1,21 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import ContactModal, { type ContactIntent } from "./ContactModal";
+import type { LeadInput } from "@/lib/leads";
 import CalculatorModal from "./CalculatorModal";
 
-type Dialog = { kind: "contact"; intent: ContactIntent } | { kind: "calculator" } | null;
+type Estimate = LeadInput["estimate"];
+
+type Dialog =
+  | { kind: "contact"; intent: ContactIntent; estimate?: Estimate }
+  | { kind: "calculator" }
+  | null;
 
 interface CtaContextValue {
-  /** Opens the lead form. `intent` picks the heading and default topic. */
-  openContact: (intent?: ContactIntent) => void;
+  /**
+   * Opens the lead form. `intent` picks the heading; `estimate` attaches the
+   * calculator result so it is stored alongside the submission.
+   */
+  openContact: (intent?: ContactIntent, estimate?: Estimate) => void;
   openCalculator: () => void;
   close: () => void;
 }
@@ -22,7 +31,8 @@ export const CtaProvider = ({ children }: { children: React.ReactNode }) => {
 
   const close = useCallback(() => setDialog(null), []);
   const openContact = useCallback(
-    (intent: ContactIntent = "contact") => setDialog({ kind: "contact", intent }),
+    (intent: ContactIntent = "contact", estimate?: Estimate) =>
+      setDialog({ kind: "contact", intent, estimate }),
     [],
   );
   const openCalculator = useCallback(() => setDialog({ kind: "calculator" }), []);
@@ -38,12 +48,13 @@ export const CtaProvider = ({ children }: { children: React.ReactNode }) => {
       <ContactModal
         open={dialog?.kind === "contact"}
         intent={dialog?.kind === "contact" ? dialog.intent : "contact"}
+        estimate={dialog?.kind === "contact" ? dialog.estimate : undefined}
         onClose={close}
       />
       <CalculatorModal
         open={dialog?.kind === "calculator"}
         onClose={close}
-        onRequestContact={() => openContact("quote")}
+        onRequestContact={(estimate) => openContact("quote", estimate)}
       />
     </CtaContext.Provider>
   );

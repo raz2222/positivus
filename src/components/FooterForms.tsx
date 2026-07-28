@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "@/components/ui/Button";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { submitLead, subscribe } from "@/lib/leads";
 import { cn } from "@/lib/utils";
 
 type Tab = "subscribe" | "contact" | "callback";
@@ -15,9 +16,10 @@ const field =
  * animates its height so the footer never jumps.
  */
 const FooterForms = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("subscribe");
+  const [sending, setSending] = useState(false);
 
   const tabs: { id: Tab; label: string; blurb: string }[] = [
     { id: "subscribe", label: t.footerTabs.subscribe, blurb: t.footerTabs.subscribeBlurb },
@@ -27,9 +29,36 @@ const FooterForms = () => {
 
   const active = tabs.find((x) => x.id === tab)!;
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    navigate(tab === "subscribe" ? "/thank-you?type=subscribe" : "/thank-you");
+    if (sending) return;
+    setSending(true);
+    const data = new FormData(e.currentTarget);
+
+    if (tab === "subscribe") {
+      await subscribe(data.get("email") as string, lang);
+      setSending(false);
+      navigate("/thank-you?type=subscribe");
+      return;
+    }
+
+    await submitLead(
+      tab === "contact"
+        ? {
+            source: "footer_message",
+            email: data.get("email") as string,
+            message: data.get("message") as string,
+          }
+        : {
+            source: "footer_callback",
+            name: data.get("name") as string,
+            phone: data.get("phone") as string,
+            bestTime: data.get("best_time") as string,
+          },
+      lang,
+    );
+    setSending(false);
+    navigate("/thank-you");
   };
 
   return (
@@ -74,12 +103,13 @@ const FooterForms = () => {
             </label>
             <input
               id="f-sub-email"
+              name="email"
               type="email"
               required
               placeholder={t.footer.emailPlaceholder}
               className={field}
             />
-            <Button type="submit" variant="lime">
+            <Button type="submit" variant="lime" disabled={sending}>
               {t.footer.subscribe}
             </Button>
           </>
@@ -92,6 +122,7 @@ const FooterForms = () => {
             </label>
             <input
               id="f-con-email"
+              name="email"
               type="email"
               required
               placeholder={t.footer.emailPlaceholder}
@@ -102,12 +133,13 @@ const FooterForms = () => {
             </label>
             <textarea
               id="f-con-msg"
+              name="message"
               rows={3}
               required
               placeholder={t.footerTabs.messagePlaceholder}
               className={cn(field, "resize-none")}
             />
-            <Button type="submit" variant="lime">
+            <Button type="submit" variant="lime" disabled={sending}>
               {t.footerTabs.send}
             </Button>
           </>
@@ -120,6 +152,7 @@ const FooterForms = () => {
             </label>
             <input
               id="f-cb-name"
+              name="name"
               required
               placeholder={t.footerTabs.namePlaceholder}
               className={field}
@@ -130,6 +163,7 @@ const FooterForms = () => {
               </label>
               <input
                 id="f-cb-phone"
+                name="phone"
                 type="tel"
                 required
                 placeholder={t.footerTabs.phonePlaceholder}
@@ -140,11 +174,12 @@ const FooterForms = () => {
               </label>
               <input
                 id="f-cb-time"
+                name="best_time"
                 placeholder={t.footerTabs.timePlaceholder}
                 className={field}
               />
             </div>
-            <Button type="submit" variant="lime">
+            <Button type="submit" variant="lime" disabled={sending}>
               {t.footerTabs.request}
             </Button>
           </>

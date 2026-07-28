@@ -4,6 +4,7 @@ import SectionHeading from "@/components/SectionHeading";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { submitLead } from "@/lib/leads";
 import contactIllustration from "@/assets/contact-illustration.svg";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +17,10 @@ const inputClasses =
   "focus:outline-none focus:ring-0";
 
 const ContactSection = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const [intent, setIntent] = useState<Intent>("hi");
+  const [sending, setSending] = useState(false);
 
   const options = [
     { value: "hi" as const, label: t.contact.sayHi },
@@ -39,8 +41,21 @@ const ContactSection = () => {
       >
         <form
           className="flex w-full max-w-[556px] flex-col items-start gap-8 sm:gap-10"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
+            if (sending) return;
+            setSending(true);
+            const data = new FormData(e.currentTarget);
+            await submitLead(
+              {
+                source: "contact_section",
+                intent,
+                name: data.get("name") as string,
+                email: data.get("email") as string,
+                message: data.get("message") as string,
+              },
+              lang,
+            );
             navigate("/thank-you");
           }}
         >
@@ -115,7 +130,7 @@ const ContactSection = () => {
             </div>
           </div>
 
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" disabled={sending}>
             {t.contact.send}
           </Button>
         </form>

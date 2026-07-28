@@ -28,7 +28,11 @@ const CalculatorModal = ({
 }: {
   open: boolean;
   onClose: () => void;
-  onRequestContact: () => void;
+  onRequestContact: (estimate?: {
+    amount: number;
+    currency: string;
+    input: Record<string, unknown>;
+  }) => void;
 }) => {
   const { t, lang } = useLanguage();
   const c = t.calculator;
@@ -193,7 +197,20 @@ const CalculatorModal = ({
               className="w-full sm:w-auto"
               onClick={() => {
                 onClose();
-                onRequestContact();
+                onRequestContact(
+                  estimate === null
+                    ? undefined
+                    : {
+                        amount: estimate,
+                        currency: CURRENCY[lang].code,
+                        input: {
+                          channels: channels.map((i) => SERVICE_VISUALS[i].slug),
+                          scope,
+                          content,
+                          reporting,
+                        },
+                      },
+                );
               }}
               disabled={estimate === null}
             >
