@@ -101,6 +101,33 @@ Type: Space Grotesk for Latin, **Assistant** for Hebrew body copy, and
 **Tel Aviv Modernist** for Hebrew headings and nav — scoped to the Hebrew
 `unicode-range` so Latin is untouched.
 
+## Database
+
+Form submissions persist to Supabase (project `positivus`, `eu-central-1`).
+
+| Table | Written by |
+| --- | --- |
+| `leads` | Contact section, the three CTA dialogs, footer message, footer call-back — each tagged with a `source` |
+| `newsletter_subscribers` | Footer newsletter tab; a repeat address is a no-op, not an error |
+
+The budget calculator's result travels with a quote lead, so `estimate_amount`,
+`estimate_currency` and the `estimate_input` behind it are stored together.
+
+**Security.** RLS is enabled and `anon` holds `INSERT` only, granted
+per-column. A visitor cannot read anyone's submission, cannot delete, and
+cannot set `id`, `created_at` or `status` — those fall back to their defaults.
+This was verified against the live site: read, delete and a forged `status`
+all return `42501 insufficient privilege`.
+
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are publishable and
+ship in the browser bundle by design — row-level security is what protects the
+data, not the secrecy of the key. Copy `.env.example` to `.env` locally; both
+are already set on Vercel. With them missing the forms degrade gracefully to
+navigate-only.
+
+Read the leads at
+https://supabase.com/dashboard/project/felofczxiuouojpzcytq/editor
+
 ## Motion
 
 Scroll reveals use a small `IntersectionObserver` hook
@@ -127,8 +154,8 @@ transform variables outright.
 - **Inner-page content** (about, service details, case studies, pricing, blog)
   is not in the Figma file. It is original copy on the same design system, and
   is meant to be replaced with real content.
-- **Forms do not submit anywhere.** Every form navigates to `/thank-you`; wiring
-  a real endpoint is still to do.
+- **No notification on a new lead.** Submissions land in Postgres but nobody
+  is emailed. A Supabase Database Webhook or an Edge Function would close that.
 - **Homebrew is unusable on this machine** until
   `sudo chown -R raz /usr/local/lib/pkgconfig` is run. Node and `gh` were
   installed from their official tarballs into `~/.local` instead.

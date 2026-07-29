@@ -11,6 +11,15 @@
       "name": "positivus-preview",
       "port": 8791,
       "url": "http://localhost:8791"
+    },
+    {
+      "name": "buy-robots",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/raz/Desktop/Claude/Projects/buy robot' && exec /Users/raz/.local/node20/bin/node node_modules/vite/bin/vite.js --port 8081"
+      ],
+      "port": 8081
     }
   ]
 }

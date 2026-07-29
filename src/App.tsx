@@ -11,6 +11,7 @@ import Pricing from "./pages/Pricing";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import ThankYou from "./pages/ThankYou";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const App = () => (
@@ -30,6 +31,9 @@ const App = () => (
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/thank-you" element={<ThankYou />} />
+          {/* Hidden operator view: not linked anywhere, noindex, and every
+              query is password-checked inside Postgres. */}
+          <Route path="/admin" element={<Admin />} />
           {/* Add all custom routes above the catch-all "*" route. */}
           <Route path="*" element={<NotFound />} />
         </Routes>
