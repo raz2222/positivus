@@ -63,6 +63,7 @@ use; only the places the design pins to `28px` override it.
 | `/pricing` | Tiers + FAQ accordion |
 | `/blog`, `/blog/:slug` | Filterable article index + article template |
 | `/thank-you` | Post-submit confirmation (`?type=subscribe` variant) |
+| `/admin` | **Hidden.** Password-gated view of every submission |
 | `*` | 404 with popular-destination cards |
 
 ## Navigation and conversion
@@ -124,6 +125,31 @@ ship in the browser bundle by design — row-level security is what protects the
 data, not the secrecy of the key. Copy `.env.example` to `.env` locally; both
 are already set on Vercel. With them missing the forms degrade gracefully to
 navigate-only.
+
+### Admin view
+
+`/admin` lists every enquiry and newsletter signup, with status triage and
+filtering. It is unlinked and `Disallow`ed in `robots.txt`.
+
+The password is verified **inside Postgres**, not in the browser. `anon` still
+has no `SELECT` on the tables; reads go through `SECURITY DEFINER` functions
+(`admin_list_leads`, `admin_list_subscribers`, `admin_set_lead_status`) that
+compare a bcrypt hash first. So the client never holds a privileged key, and a
+UI-level bypass reveals nothing — verified live: the REST endpoints and a
+wrong-password RPC both return 401/403.
+
+Supabase's linter flags these functions as anon-executable. That is the design:
+they are the gate, and they are useless without the password.
+
+Rotate the password with:
+
+```sql
+select public.admin_change_password('1234', 'your-new-password');
+```
+
+> ⚠️ The password ships as `1234`. bcrypt (cost 10) throttles guessing to
+> roughly 10 attempts a second, which still means a four-digit code falls in
+> well under an hour. Change it before this handles anything real.
 
 Read the leads at
 https://supabase.com/dashboard/project/felofczxiuouojpzcytq/editor
