@@ -4,7 +4,8 @@ import SectionHeading from "@/components/SectionHeading";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { submitLead } from "@/lib/leads";
+import { submitLead, LIMITS } from "@/lib/leads";
+import HoneypotField, { HONEYPOT_NAME } from "@/components/HoneypotField";
 import contactIllustration from "@/assets/contact-illustration.svg";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,7 @@ const ContactSection = () => {
             await submitLead(
               {
                 source: "contact_section",
+                trap: (data.get(HONEYPOT_NAME) as string | null) ?? undefined,
                 intent,
                 name: data.get("name") as string,
                 email: data.get("email") as string,
@@ -59,6 +61,7 @@ const ContactSection = () => {
             navigate("/thank-you");
           }}
         >
+          <HoneypotField />
           <fieldset className="flex flex-wrap items-start gap-[20px] sm:gap-[35px]">
             <legend className="sr-only">{t.contact.legend}</legend>
             {options.map((option) => (
@@ -96,6 +99,8 @@ const ContactSection = () => {
                 id="name"
                 name="name"
                 type="text"
+                maxLength={LIMITS.name}
+                autoComplete="name"
                 placeholder={t.contact.namePlaceholder}
                 className={inputClasses}
               />
@@ -110,6 +115,8 @@ const ContactSection = () => {
                 name="email"
                 type="email"
                 required
+                maxLength={LIMITS.email}
+                autoComplete="email"
                 placeholder={t.contact.emailPlaceholder}
                 className={inputClasses}
               />
@@ -123,6 +130,7 @@ const ContactSection = () => {
                 id="message"
                 name="message"
                 required
+                maxLength={LIMITS.message}
                 placeholder={t.contact.messagePlaceholder}
                 rows={5}
                 className={cn(inputClasses, "h-[150px] resize-none sm:h-[190px]")}

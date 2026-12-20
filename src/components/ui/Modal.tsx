@@ -32,7 +32,7 @@ const Modal = ({ open, onClose, title, blurb, children, size = "md" }: ModalProp
     const focusable = () =>
       Array.from(
         panelRef.current?.querySelectorAll<HTMLElement>(
-          'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])',
+          'a[href],button:not([disabled]),input:not([disabled]):not([tabindex="-1"]),select,textarea,[tabindex]:not([tabindex="-1"])',
         ) ?? [],
       ).filter((el) => el.offsetParent !== null);
 

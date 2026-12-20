@@ -18,6 +18,13 @@ const Footer = () => {
     { label: t.nav.blog, to: "/blog" },
   ];
 
+  const legalLinks = [
+    { label: t.footer.privacy, to: "/privacy" },
+    { label: t.footer.terms, to: "/terms" },
+    { label: t.footer.cookies, to: "/cookies" },
+    { label: t.footer.accessibility, to: "/accessibility" },
+  ];
+
   return (
     <Reveal variant="up" className="container-positivus mt-[60px] lg:mt-[140px]">
       <footer className="flex flex-col gap-[40px] rounded-t-card bg-dark px-[20px] pb-[30px] pt-[40px] sm:px-[60px] sm:pt-[50px] lg:gap-[50px] lg:pb-[50px] lg:pt-[55px]">
@@ -34,7 +41,9 @@ const Footer = () => {
               <img src={footerLogoWordmark} alt="Positivus" className="h-[79.34%] w-auto" />
             </Link>
 
-            <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 sm:gap-x-10">
+            <nav
+              aria-label={t.footer.navLabel}
+              className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 sm:gap-x-10">
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
@@ -76,13 +85,36 @@ const Footer = () => {
 
         <div className="flex flex-col gap-[30px] lg:gap-[50px]">
           <div aria-hidden="true" className="h-px w-full bg-white" />
-          <div className="flex flex-col items-center gap-[15px] text-[16px] leading-7 text-white sm:flex-row sm:gap-10 sm:text-[18px]">
-            <p>{t.footer.copyright}</p>
+          <div className="flex flex-col items-center gap-[15px] text-[16px] leading-7 text-white sm:text-[18px] lg:flex-row lg:justify-between lg:gap-10">
+            <div className="flex flex-col items-center gap-[15px] sm:flex-row sm:flex-wrap sm:gap-x-10 sm:gap-y-2">
+              <p>{t.footer.copyright}</p>
+              <nav aria-label={t.footer.legalLabel}>
+                <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:gap-x-8">
+                  {legalLinks.map((link) => (
+                    <li key={link.to}>
+                      <Link
+                        to={link.to}
+                        className="underline decoration-solid underline-offset-2 transition-colors duration-300 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+
+            {/* Studio credit. Small on purpose: it signs the work, it is not part of it. */}
             <a
-              href="#privacy"
-              className="underline decoration-solid underline-offset-2 transition-colors duration-300 hover:text-primary"
+              href="https://madebyraz.co.il"
+              target="_blank"
+              rel="noopener"
+              dir="ltr"
+              className="flex shrink-0 items-center gap-2 rounded-[6px] text-[14px] text-white/80 transition-colors duration-300 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"
             >
-              {t.footer.privacy}
+              <img src="/madebyraz.svg" alt="" width={20} height={20} className="h-5 w-5" />
+              <span>{t.footer.madeBy}</span>
+              <span className="sr-only"> {t.footer.newTab}</span>
             </a>
           </div>
         </div>

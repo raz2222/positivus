@@ -104,7 +104,7 @@ const Blog = () => {
                   </div>
 
                   <div className="flex flex-col gap-4">
-                    <p className="text-[14px] text-foreground/60">
+                    <p className="text-[14px] text-foreground/70">
                       <time dateTime={item.meta.date}>
                         {dateFormatter.format(new Date(item.meta.date))}
                       </time>

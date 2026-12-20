@@ -3,7 +3,8 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { submitLead, type LeadSource, type LeadInput } from "@/lib/leads";
+import { submitLead, LIMITS, type LeadSource, type LeadInput } from "@/lib/leads";
+import HoneypotField, { HONEYPOT_NAME } from "@/components/HoneypotField";
 import { cn } from "@/lib/utils";
 
 export type ContactIntent = "contact" | "quote" | "consult";
@@ -48,6 +49,7 @@ const ContactModal = ({
     await submitLead(
       {
         source: SOURCE[intent],
+        trap: (data.get(HONEYPOT_NAME) as string | null) ?? undefined,
         name: data.get("name") as string,
         email: data.get("email") as string,
         message: data.get("message") as string,
@@ -62,7 +64,8 @@ const ContactModal = ({
 
   return (
     <Modal open={open} onClose={onClose} title={copy.title} blurb={copy.blurb}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form onSubmit={handleSubmit} className="relative flex flex-col gap-5">
+        <HoneypotField />
         <div className="flex flex-col gap-[5px]">
           <label htmlFor="modal-name" className="text-[15px]">
             {t.contact.name}
@@ -71,6 +74,8 @@ const ContactModal = ({
             id="modal-name"
             name="name"
             required
+            maxLength={LIMITS.name}
+            autoComplete="name"
             placeholder={t.contact.namePlaceholder}
             className={field}
           />
@@ -85,6 +90,8 @@ const ContactModal = ({
             name="email"
             type="email"
             required
+            maxLength={LIMITS.email}
+            autoComplete="email"
             placeholder={t.contact.emailPlaceholder}
             className={field}
           />
@@ -99,6 +106,7 @@ const ContactModal = ({
             name="message"
             rows={4}
             required
+            maxLength={LIMITS.message}
             placeholder={t.contact.messagePlaceholder}
             className={cn(field, "resize-none")}
           />

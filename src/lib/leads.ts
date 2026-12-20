@@ -10,6 +10,8 @@ export type LeadSource =
 
 export interface LeadInput {
   source: LeadSource;
+  /** The honeypot's value. Anything in it means a bot filled the form. */
+  trap?: string;
   name?: string;
   email?: string;
   phone?: string;
@@ -31,10 +33,29 @@ const requestContext = (locale: string) => ({
   user_agent: typeof navigator === "undefined" ? null : navigator.userAgent,
 });
 
-const clean = (v?: string) => {
-  const t = v?.trim();
+/**
+ * Per-field ceilings. The inputs carry the same `maxLength`, so a person never
+ * meets these; they bound what a script posting through the page can write.
+ * The real limit has to live in the database (see
+ * `supabase/positivus_form_throttle_PROPOSED.sql`): the publishable key ships
+ * in the bundle, so anyone can insert without going through this file.
+ */
+export const LIMITS = {
+  name: 120,
+  email: 254,
+  phone: 40,
+  message: 4000,
+  intent: 40,
+  bestTime: 120,
+} as const;
+
+const clean = (v?: string, max = 4000) => {
+  const t = v?.trim().slice(0, max);
   return t ? t : null;
 };
+
+/** A filled honeypot. The caller still shows success; nothing is written. */
+const isTrapped = (trap?: string | null) => typeof trap === "string" && trap.trim() !== "";
 
 /**
  * Persists a form submission.
@@ -47,16 +68,17 @@ export async function submitLead(
   input: LeadInput,
   locale: string,
 ): Promise<{ ok: boolean; error?: string }> {
+  if (isTrapped(input.trap)) return { ok: true };
   if (!supabase) return { ok: false, error: "supabase not configured" };
 
   const { error } = await supabase.from("leads").insert({
     source: input.source,
-    name: clean(input.name),
-    email: clean(input.email),
-    phone: clean(input.phone),
-    message: clean(input.message),
-    intent: clean(input.intent),
-    best_time: clean(input.bestTime),
+    name: clean(input.name, LIMITS.name),
+    email: clean(input.email, LIMITS.email),
+    phone: clean(input.phone, LIMITS.phone),
+    message: clean(input.message, LIMITS.message),
+    intent: clean(input.intent, LIMITS.intent),
+    best_time: clean(input.bestTime, LIMITS.bestTime),
     estimate_amount: input.estimate?.amount ?? null,
     estimate_currency: input.estimate?.currency ?? null,
     estimate_input: input.estimate?.input ?? null,
@@ -77,12 +99,14 @@ export async function submitLead(
 export async function subscribe(
   email: string,
   locale: string,
+  trap?: string | null,
 ): Promise<{ ok: boolean; error?: string }> {
+  if (isTrapped(trap)) return { ok: true };
   if (!supabase) return { ok: false, error: "supabase not configured" };
 
   const { error } = await supabase
     .from("newsletter_subscribers")
-    .insert({ email: email.trim(), locale });
+    .insert({ email: email.trim().slice(0, LIMITS.email), locale });
 
   if (error && error.code !== "23505") {
     console.error("[newsletter] insert failed:", error.message);

@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { CtaProvider } from "@/components/cta/CtaProvider";
 import Index from "./pages/Index";
@@ -12,7 +13,18 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import ThankYou from "./pages/ThankYou";
 import Admin from "./pages/Admin";
+import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
+
+/** The footer used to point at a bare `#privacy` anchor; old links land on the page. */
+const LegacyPrivacyAnchor = () => {
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (hash === "#privacy") navigate("/privacy", { replace: true });
+  }, [hash, navigate]);
+  return null;
+};
 
 const App = () => (
   <LanguageProvider>
@@ -20,6 +32,7 @@ const App = () => (
       {/* CtaProvider owns the contact and calculator dialogs, and sits inside
           the router so they can navigate to /thank-you on submit. */}
       <CtaProvider>
+        <LegacyPrivacyAnchor />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/about" element={<About />} />
@@ -31,6 +44,10 @@ const App = () => (
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/thank-you" element={<ThankYou />} />
+          <Route path="/privacy" element={<Legal key="privacy" doc="privacy" />} />
+          <Route path="/terms" element={<Legal key="terms" doc="terms" />} />
+          <Route path="/cookies" element={<Legal key="cookies" doc="cookies" />} />
+          <Route path="/accessibility" element={<Legal key="accessibility" doc="accessibility" />} />
           {/* Hidden operator view: not linked anywhere, noindex, and every
               query is password-checked inside Postgres. */}
           <Route path="/admin" element={<Admin />} />

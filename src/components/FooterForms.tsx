@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "@/components/ui/Button";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { submitLead, subscribe } from "@/lib/leads";
+import { submitLead, subscribe, LIMITS } from "@/lib/leads";
+import HoneypotField, { HONEYPOT_NAME } from "@/components/HoneypotField";
 import { cn } from "@/lib/utils";
 
 type Tab = "subscribe" | "contact" | "callback";
@@ -34,9 +35,10 @@ const FooterForms = () => {
     if (sending) return;
     setSending(true);
     const data = new FormData(e.currentTarget);
+    const trap = (data.get(HONEYPOT_NAME) as string | null) ?? undefined;
 
     if (tab === "subscribe") {
-      await subscribe(data.get("email") as string, lang);
+      await subscribe(data.get("email") as string, lang, trap);
       setSending(false);
       navigate("/thank-you?type=subscribe");
       return;
@@ -46,11 +48,13 @@ const FooterForms = () => {
       tab === "contact"
         ? {
             source: "footer_message",
+            trap,
             email: data.get("email") as string,
             message: data.get("message") as string,
           }
         : {
             source: "footer_callback",
+            trap,
             name: data.get("name") as string,
             phone: data.get("phone") as string,
             bestTime: data.get("best_time") as string,
@@ -88,14 +92,10 @@ const FooterForms = () => {
 
       <p className="text-[15px] text-white/70">{active.blurb}</p>
 
-      <form
-        onSubmit={submit}
-        role="tabpanel"
-        id={`footer-panel-${tab}`}
-        aria-labelledby={`footer-tab-${tab}`}
-        className="flex animate-fade-in flex-col gap-4"
-        key={tab}
-      >
+      {/* The tabpanel role belongs on a wrapper: a <form> may not take it. */}
+      <div role="tabpanel" id={`footer-panel-${tab}`} aria-labelledby={`footer-tab-${tab}`}>
+      <form onSubmit={submit} className="relative flex animate-fade-in flex-col gap-4" key={tab}>
+        <HoneypotField />
         {tab === "subscribe" && (
           <>
             <label htmlFor="f-sub-email" className="sr-only">
@@ -106,6 +106,8 @@ const FooterForms = () => {
               name="email"
               type="email"
               required
+              maxLength={LIMITS.email}
+              autoComplete="email"
               placeholder={t.footer.emailPlaceholder}
               className={field}
             />
@@ -125,6 +127,8 @@ const FooterForms = () => {
               name="email"
               type="email"
               required
+              maxLength={LIMITS.email}
+              autoComplete="email"
               placeholder={t.footer.emailPlaceholder}
               className={field}
             />
@@ -136,6 +140,7 @@ const FooterForms = () => {
               name="message"
               rows={3}
               required
+              maxLength={LIMITS.message}
               placeholder={t.footerTabs.messagePlaceholder}
               className={cn(field, "resize-none")}
             />
@@ -154,6 +159,8 @@ const FooterForms = () => {
               id="f-cb-name"
               name="name"
               required
+              maxLength={LIMITS.name}
+              autoComplete="name"
               placeholder={t.footerTabs.namePlaceholder}
               className={field}
             />
@@ -166,6 +173,8 @@ const FooterForms = () => {
                 name="phone"
                 type="tel"
                 required
+                maxLength={LIMITS.phone}
+                autoComplete="tel"
                 placeholder={t.footerTabs.phonePlaceholder}
                 className={field}
               />
@@ -175,6 +184,7 @@ const FooterForms = () => {
               <input
                 id="f-cb-time"
                 name="best_time"
+                maxLength={LIMITS.bestTime}
                 placeholder={t.footerTabs.timePlaceholder}
                 className={field}
               />
@@ -185,6 +195,7 @@ const FooterForms = () => {
           </>
         )}
       </form>
+      </div>
     </div>
   );
 };

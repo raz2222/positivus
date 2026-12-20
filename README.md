@@ -63,6 +63,7 @@ use; only the places the design pins to `28px` override it.
 | `/pricing` | Tiers + FAQ accordion |
 | `/blog`, `/blog/:slug` | Filterable article index + article template |
 | `/thank-you` | Post-submit confirmation (`?type=subscribe` variant) |
+| `/privacy`, `/terms`, `/cookies`, `/accessibility` | Legal pages, one template ([`Legal.tsx`](src/pages/Legal.tsx)), copy in [`legal.ts`](src/content/legal.ts). A form field, cookie, tracker or embed added later changes that file in the same commit. |
 | `/admin` | **Hidden.** Password-gated view of every submission |
 | `*` | 404 with popular-destination cards |
 
@@ -153,6 +154,30 @@ select public.admin_change_password('1234', 'your-new-password');
 
 Read the leads at
 https://supabase.com/dashboard/project/felofczxiuouojpzcytq/editor
+
+### Ship-safe audit, 2026-12-20
+
+- **Forms.** Every form carries a honeypot ([`HoneypotField`](src/components/HoneypotField.tsx)); a
+  filled one writes nothing and still lands on `/thank-you`, because an error is
+  a hint. Inputs carry `maxLength` and `src/lib/leads.ts` truncates to the same
+  `LIMITS`. Neither is a control: the publishable key can insert directly.
+- **Not done, needs the database:** no per-address or total rate limit and no
+  length constraints exist on `leads` or `newsletter_subscribers`.
+  [`supabase/positivus_form_throttle_PROPOSED.sql`](supabase/positivus_form_throttle_PROPOSED.sql)
+  adds both (3 a day per email or phone, 30 an hour in total, 20 signups an
+  hour), anon only, with the read-back checks. Not applied.
+- **Admin.** Rotate the `1234` password to a long random one; bcrypt is the only
+  brake on guessing. `/admin` now also sends `X-Robots-Tag: noindex` and sets
+  the robots meta.
+- **Headers.** `vercel.json` sets a CSP with no `unsafe-inline` script
+  (styles keep it for React `style` attributes), `frame-ancestors 'none'`,
+  `X-Frame-Options`, `nosniff`, a referrer policy, a permissions policy and
+  COOP. `connect-src` names the Supabase project; a new backend host goes there.
+- **Bundle.** Only `sb_publishable_` ships; `npm audit --omit=dev` reports
+  react-router 6.x advisories whose fix is v7 (open redirects through
+  attacker-supplied paths and SSR, neither used here). Left for a deliberate
+  upgrade.
+- No CAPTCHA until real spam arrives.
 
 ## Motion
 

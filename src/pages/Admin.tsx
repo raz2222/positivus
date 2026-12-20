@@ -36,6 +36,17 @@ const Admin = () => {
   const a = t.admin;
   useDocumentMeta(a.metaTitle, a.metaDescription);
 
+  // robots.txt only asks crawlers not to fetch /admin; this keeps it out of an
+  // index even if a link to it leaks. vercel.json sends X-Robots-Tag as well.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="robots"]');
+    const previous = meta?.getAttribute("content");
+    meta?.setAttribute("content", "noindex, nofollow");
+    return () => {
+      if (previous) meta?.setAttribute("content", previous);
+    };
+  }, []);
+
   const [password, setPassword] = useState("");
   const [authed, setAuthed] = useState(false);
   const [input, setInput] = useState("");
@@ -124,7 +135,7 @@ const Admin = () => {
   // ------------------------------------------------------------- login gate
   if (!authed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-grey px-5">
+      <main className="flex min-h-screen items-center justify-center bg-grey px-5">
         <form
           onSubmit={signIn}
           className="card-positivus w-full max-w-[420px] bg-background p-[30px] sm:p-[40px]"
@@ -157,13 +168,13 @@ const Admin = () => {
             {busy ? a.checking : a.signIn}
           </Button>
         </form>
-      </div>
+      </main>
     );
   }
 
   // ----------------------------------------------------------------- panel
   return (
-    <div className="min-h-screen bg-grey pb-20">
+    <main className="min-h-screen bg-grey pb-20">
       <header className="border-b border-dark bg-background">
         <div className="container-positivus flex flex-wrap items-center justify-between gap-4 py-6">
           <h1 className="text-[24px] font-medium sm:text-[30px]">
@@ -367,7 +378,7 @@ const Admin = () => {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 };
 
