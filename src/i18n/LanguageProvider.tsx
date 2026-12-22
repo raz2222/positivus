@@ -14,10 +14,16 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 const STORAGE_KEY = "positivus.lang";
 
 const readInitialLang = (): Lang => {
-  if (typeof window === "undefined") return "en";
-  const stored = window.localStorage.getItem(STORAGE_KEY);
+  if (typeof window === "undefined") return "he";
+  // Hebrew first, whatever the browser's language: the portfolio's audience is
+  // Israeli and many Israeli phones run in English. English by ?lang=en or by
+  // the visitor's own switch, which is remembered.
+  const q = new URLSearchParams(window.location.search).get("lang");
+  if (q === "en" || q === "he") return q;
+  let stored: string | null = null;
+  try { stored = window.localStorage.getItem(STORAGE_KEY); } catch { /* storage blocked */ }
   if (stored === "en" || stored === "he") return stored;
-  return window.navigator.language?.toLowerCase().startsWith("he") ? "he" : "en";
+  return "he";
 };
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
